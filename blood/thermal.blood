@@ -1,0 +1,37 @@
+namespace thermal
+
+// A final, permanently cold node represents absent endpoints. Their share of
+// each flux is discarded, just like the skipped entries in the Map update.
+@export("propagate")
+pub fn propagate(mut temperature: [f64], mut delta: [f64], ends: [u32], weights: [f64]) {
+    let dt = 0.4 / 4.0
+    for _ in 0..4 {
+        for value in mut delta { value = 0.0 }
+        // Preserve edge order and both additions per endpoint. Combining
+        // forward and backward conductances would round differently.
+        for i in 0..(ends.len() / 2) {
+            let a = ends[2 * i].to_u64()
+            let b = ends[2 * i + 1].to_u64()
+            let forward = weights[2 * i] * (temperature[a] - temperature[b]) * dt
+            let backward = weights[2 * i + 1] * (temperature[b] - temperature[a]) * dt
+            delta[b] += forward
+            delta[a] -= forward
+            delta[a] += backward
+            delta[b] -= backward
+        }
+        for i in 0..(temperature.len() - 1) {
+            let next = temperature[i] + delta[i] - 0.08 * temperature[i] * dt
+            temperature[i] = if next <= 0.0 { 0.0 } else { next }
+        }
+    }
+}
+
+test "cooling and an isolated missing node" {
+    let t: Vec<f64> = [1.0, 0.0]
+    let d: Vec<f64> = [0.0, 0.0]
+    let ends: Vec<u32> = []
+    let weights: Vec<f64> = []
+    propagate(mut t.items.slice_mut(0, 2), mut d.items.slice_mut(0, 2), ends, weights)
+    assert t[0] > 0.96 && t[0] < 0.97
+    assert t[1] == 0.0
+}

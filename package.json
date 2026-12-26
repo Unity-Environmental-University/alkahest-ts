@@ -9,12 +9,19 @@
     ".": {
       "import": "./dist/index.js",
       "types": "./dist/index.d.ts"
-    }
+    },
+    "./blood": {
+      "import": "./dist/blood.js",
+      "types": "./dist/blood.d.ts"
+    },
+    "./thermal.wasm": "./blood/thermal.wasm"
   },
   "scripts": {
     "build": "tsc",
     "test": "vitest run",
-    "dev": "tsc --watch"
+    "dev": "tsc --watch",
+    "build:blood": "cd blood && WASM_LD=\"$BLOOD_WASM_LD\" BLOOD_WASM_LD=\"$PWD/link-wasm.sh\" blood build thermal --emit cdylib --target wasm32 --opt s -o thermal.wasm && chmod 644 thermal.wasm",
+    "bench:blood": "npm run build && node blood/bench.mjs"
   },
   "repository": {
     "type": "git",
@@ -28,6 +35,7 @@
   "homepage": "https://github.com/Unity-Environmental-University/alkahest-ts#readme",
   "devDependencies": {
     "@types/node": "^25.3.3",
+    "esbuild": "0.27.3",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "vitest": "^4.0.18"

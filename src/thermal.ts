@@ -85,7 +85,7 @@ const LAMBDA   = 0.08  // cooling rate (loss to environment per step)
 const DT       = 0.4   // Euler time-step
 const SUBSTEPS = 4     // substeps per changelog tick for numerical stability
 
-function edgeConductance(edge: ThermalEdge, forward: boolean): number {
+export function edgeConductance(edge: ThermalEdge, forward: boolean): number {
   if (edge.crossCut) return 0.55
   return forward ? edge.conductance : edge.conductance * 0.3
 }
