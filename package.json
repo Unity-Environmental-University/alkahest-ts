@@ -20,7 +20,7 @@
     "build": "tsc",
     "test": "vitest run",
     "dev": "tsc --watch",
-    "build:blood": "cd blood && blood build thermal --emit cdylib --target wasm32 --opt s -o thermal.wasm",
+    "build:blood": "cd blood && blood build thermal --emit cdylib --target wasm32 --opt s -o thermal.wasm && node -e \"require('node:fs').chmodSync('thermal.wasm', 0o644)\"",
     "bench:blood": "npm run build && node blood/bench.mjs"
   },
   "repository": {
