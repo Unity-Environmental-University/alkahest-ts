@@ -27,7 +27,8 @@ uses the original event emitter, copies live temperatures in, runs all four
 Euler substeps in Blood and writes back to the same nodes. Missing endpoints
 share a zero-temperature slot that is never updated. The instance owns
 16 × (nodes + 1) + 24 × edges bytes of workspace plus the Wasm runtime,
-stack and page rounding. Drop the stepper to release it to the GC.
+stack and page rounding. Each instance starts with two 64 KiB pages,
+including one for the stack. Drop the stepper to release it to the GC.
 
 ## Reproduce
 
@@ -39,7 +40,7 @@ npm test
 npm run bench:blood
 ```
 
-To rebuild, install [Blood](https://github.com/anomalyco/blood) 0.0.23,
+To rebuild on Linux or macOS, install [Blood](https://github.com/anomalyco/blood) 0.0.23,
 Clang and wasm-ld (both 19.1.7 here). Use `BLOOD_CC` and `BLOOD_WASM_LD`
 if the binaries are not on PATH under their standard names.
 
